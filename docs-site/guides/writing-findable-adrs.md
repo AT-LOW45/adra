@@ -6,7 +6,7 @@ date: 2026-11-22
 
 # Writing ADRs an agent can find
 
-Coding agents help developers work faster and more efficient. However, we also need to account for the fact that everyone prompts differently and the agent will end up receiving different context based on the problem at hand. Setting a convention helps mitigate this, and I've built Adra specifically for this reason. By setting standards, the codebase will remain clean and ease the process of maintenance in the future, but what happens when the agent fails to retrieve the appropriate context for a certain task?
+Coding agents help developers work faster and more efficiently. However, we also need to account for the fact that everyone prompts differently and the agent will end up receiving different context based on the problem at hand. Setting a convention helps mitigate this, and I've built Adra specifically for this reason. By setting standards, the codebase will remain clean and ease the process of maintenance in the future, but what happens when the agent fails to retrieve the appropriate context for a certain task?
 
 Adra works by retrieving a set of architecture decision records (ADRs) and scoring them based on relevancy. Documents scoring at or above the threshold (which can be adjusted) will be selected for the agent to process. Throughout testing, it was assumed that the agent might have ignored relevant ADRs, when the reality is that those related documents were not retrieved at all. The question now changes to the findability of an ADR. How do we ensure that the agent gets what is needed to produce quality code?
 
@@ -16,7 +16,28 @@ Before further discussion can be made, some disclaimer should be made clear:
 2. Scoring is deterministic — the same query against the same documents always gives the same score. What varies enormously is the wording of the query, which is what this post is about
 3. The scoring is done in the range of 0 - 1, and the threshold set is 0.58
 
-Anything scoring 0.58 or above is deemed relevant for the query. Again, results will vary depending on other factors.
+Anything scoring 0.58 or above is deemed relevant for the query. Again, results will vary depending on other factors. Different queries can bring back the same ADR, but you would expect the right keywords to be enough. For example, given an ADR to implement a loading state on the UI, a query with the word "spinner" in it should find it. It doesn't: "add a spinner to this button" scored 0.500, well short of the threshold, even though the ADR mentions spinners. It may be easy to assume that user queries play the biggest factor in the results here, but it may also be a sign that an ADR warrants some correction.
+
+| Query | Before | After |
+|---|---|---|
+| show a loading spinner while saving a form | 0.550 | **0.583** |
+| show a loading spinner during an async api call | 0.636 | 0.636 |
+| disable a button while an async call is running | 0.627 | 0.627 |
+| submit a form and show an error toast on failure | 0.601 | 0.606 |
+| fetch a list of items and show a loading state | 0.599 | 0.599 |
+| delete a record and show a confirmation error | 0.542 | **0.554** |
+
+According to the findings, the scoring turned out better after the scope and context of the ADR has been adjusted. That rewrite is itself a measured result: the weak query moved 0.550 → 0.583 and the floor rose 0.542 → 0.554, while the already-strong phrasings didn't move.
+
+One noticeable problem with ADR findability is that developers will often ask in the words of the *problem*, such as "gray out the button" or "stop repeated submits", but ADRs are usually written in the words of the solution, such as "async" or "loading state", so the question and the ADR never meet. To mitigate this issue, try the following when writing ADRs:
+
+1. Open each section with a sentence that describes the problem in a developer's words.
+2. Describe one specific situation, not a list of five.
+3. Check that every `##` heading starts its own line.
+
+I found all of this while building [Adra](https://github.com/AT-LOW45/adra), an open-source tool that gives coding agents a team's ADRs over MCP. The full guide goes further, with worked rewrites of real ADRs, how to measure findability yourself, and a checklist.
+
+[Get the full guide](#) <!-- TODO: store link -->
 
 <!--
 DRAFT — not written yet.
