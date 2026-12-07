@@ -6,6 +6,18 @@ date: 2026-11-22
 
 # Writing ADRs an agent can find
 
+Coding agents help developers work faster and more efficient. However, we also need to account for the fact that everyone prompts differently and the agent will end up receiving different context based on the problem at hand. Setting a convention helps mitigate this, and I've built Adra specifically for this reason. By setting standards, the codebase will remain clean and ease the process of maintenance in the future, but what happens when the agent fails to retrieve the appropriate context for a certain task?
+
+Adra works by retrieving a set of architecture decision records (ADRs) and scoring them based on relevancy. Documents scoring at or above the threshold (which can be adjusted) will be selected for the agent to process. Throughout testing, it was assumed that the agent might have ignored relevant ADRs, when the reality is that those related documents were not retrieved at all. The question now changes to the findability of an ADR. How do we ensure that the agent gets what is needed to produce quality code?
+
+Before further discussion can be made, some disclaimer should be made clear:
+
+1. The embedding model used for this testing is BAAI/bge-base-en-v1.5
+2. Scoring is deterministic — the same query against the same documents always gives the same score. What varies enormously is the wording of the query, which is what this post is about
+3. The scoring is done in the range of 0 - 1, and the threshold set is 0.58
+
+Anything scoring 0.58 or above is deemed relevant for the query. Again, results will vary depending on other factors.
+
 <!--
 DRAFT — not written yet.
 
