@@ -149,7 +149,7 @@ import ROUTES from "@/router/routes";
 import { downloadMarkdown } from "@/utils/download-markdown";
 import axios from "axios";
 import { Button, Column, DataTable, Dialog, FileUpload, Menu, Message, Tag, useConfirm, useToast } from "primevue";
-import { MenuItem } from "primevue/menuitem";
+import type { MenuItem } from "primevue/menuitem";
 import { computed, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 
