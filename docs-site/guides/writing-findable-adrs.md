@@ -29,6 +29,36 @@ Anything scoring 0.58 or above is deemed relevant for the query. Again, results 
 
 According to the findings, the scoring turned out better after the scope and context of the ADR has been adjusted. That rewrite is itself a measured result: the weak query moved 0.550 → 0.583 and the floor rose 0.542 → 0.554, while the already-strong phrasings didn't move.
 
+Here is what actually changed. Before:
+
+```markdown
+## Scope
+Frontend (Vue 3) — components invoking async / API calls and stuff
+
+## Context
+Components kept re-implementing the same async plumbing: a `loading` ref, a
+`try/catch`, an error flag that needed manual resetting. The result was
+duplicated boilerplate and inconsistent loading/error UX across the app.
+```
+
+After:
+
+```markdown
+## Scope
+Frontend (Vue 3) — any component that calls an API and shows the user what is
+happening: submitting or saving a form, loading a list, deleting a record, or
+any button that triggers a request.
+
+## Context
+Components kept re-implementing the same async plumbing: a `loading` ref, a
+`try/catch`, an error flag that needed manual resetting. Every screen that
+saved a form, submitted data, fetched a list or deleted a record did it
+slightly differently, so spinners, disabled buttons and error toasts behaved
+inconsistently across the app.
+```
+
+Nothing about the decision changed. The rules are the same rules. All that was added were the words someone would actually type — *saving a form*, *loading a list*, *deleting a record*, *button*, *spinners*, *error toasts* — none of which the original contained. The original described the problem in terms of the code that caused it: plumbing, boilerplate, refs. Accurate, and invisible to anyone searching for the situation they are in.
+
 One noticeable problem with ADR findability is that developers will often ask in the words of the *problem*, such as "gray out the button" or "stop repeated submits", but ADRs are usually written in the words of the solution, such as "async" or "loading state", so the question and the ADR never meet. To mitigate this issue, try the following when writing ADRs:
 
 1. Open each section with a sentence that describes the problem in a developer's words.
