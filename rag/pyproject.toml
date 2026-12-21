@@ -42,3 +42,8 @@ torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
 
 [tool.pyright]
 pythonVersion = "3.13"
+
+[dependency-groups]
+dev = [
+    "boto3-stubs[s3]>=1.45.5",
+]
