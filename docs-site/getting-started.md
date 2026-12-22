@@ -147,6 +147,7 @@ session first.
   to your project's instructions file so every teammate's agent checks the ADRs.
 - On the **Search Tuning** page, test which ADRs a task would find, and why one wasn't
   found.
+- [Back up and restore](./backup-and-restore) your ADRs.
 - [Run from source](./run-from-source) if you want to change Adra itself.
 
 ::: warning Before sharing with your team
