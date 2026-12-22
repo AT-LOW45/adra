@@ -1,5 +1,6 @@
 # service/knowledge_base_service.py
 import re
+import logging
 
 from langchain_core.documents import Document
 from langchain_core.indexing import IndexingResult
@@ -14,7 +15,33 @@ from db.chroma_helper import (
     MAX_SOURCES,
 )
 from exception.source_error import DuplicateSourceError, SourceDerivationError
-from storage.blob_storage import upload_to_blob, get_from_blob, delete_from_blob
+from storage.blob_storage import (
+    list_adr_keys_from_blob,
+    upload_to_blob,
+    get_from_blob,
+    delete_from_blob,
+)
+
+logger = logging.getLogger("adra.index")
+
+
+def sync_index_with_blob() -> None:
+    adr_keys = list_adr_keys_from_blob()
+    indexed_sources = list_sources()
+
+    missing_sources = set(adr_keys) - set(indexed_sources)
+    indexed_count = 0
+    for source in missing_sources:
+        try:
+            content = get_from_blob(source)
+            document = Document(page_content=content, metadata={"source": source})
+            add_to_index([document], source, adr_id_from_content(content), force_update=True)
+            indexed_count += 1
+        except Exception:
+            logger.exception("could not index %s from the bucket", source)
+
+    if missing_sources:
+        logger.info("indexed %s ADRs", indexed_count)
 
 
 def next_adr_id() -> str:

@@ -21,7 +21,9 @@ _RAG_DIR = Path(__file__).resolve().parent.parent
 # container is replaced — an image upgrade, or `compose down` then `up`. The defaults are
 # the previous values, so a local run is unchanged.
 CHROMA_DB_PATH = os.getenv("CHROMA_DB_PATH", str(_RAG_DIR / "chroma_db"))
-_RECORD_MANAGER_FILE = Path(os.getenv("RECORD_MANAGER_PATH", str(_RAG_DIR / "record_manager.db")))
+_RECORD_MANAGER_FILE = Path(
+    os.getenv("RECORD_MANAGER_PATH", str(_RAG_DIR / "record_manager.db"))
+)
 # .as_posix() (forward slashes) rather than str() — SQLAlchemy's sqlite URL scheme
 # breaks on Windows-style backslashes in the path.
 RECORD_MANAGER_DB = f"sqlite:///{_RECORD_MANAGER_FILE.as_posix()}"
@@ -84,7 +86,7 @@ def split_documents(documents: list[Document]) -> list[Document]:
 
 
 def add_to_index(
-    documents: list[Document], source: str, adr_id: str = ""
+    documents: list[Document], source: str, adr_id: str = "", force_update: bool = False
 ) -> IndexingResult:
     """Index a document's chunks under `source`.
 
@@ -106,6 +108,7 @@ def add_to_index(
         vector_store,
         cleanup="incremental",
         source_id_key="source",
+        force_update=force_update,
     )
     return result
 
@@ -212,7 +215,9 @@ async def search_index(
     logger.info(
         "kept=[%s] dropped=[%s] threshold=%.2f",
         ", ".join(f"{c['source']} {c['score']:.2f}" for c in candidates if c["kept"]),
-        ", ".join(f"{c['source']} {c['score']:.2f}" for c in candidates if not c["kept"]),
+        ", ".join(
+            f"{c['source']} {c['score']:.2f}" for c in candidates if not c["kept"]
+        ),
         score_threshold,
     )
 
@@ -225,7 +230,9 @@ async def search_index(
 def list_sources() -> list[str]:
     """All unique source keys currently in the vector store."""
     results = vector_store.get()
-    return sorted({m.get("source", "") for m in results["metadatas"] if m.get("source")})
+    return sorted(
+        {m.get("source", "") for m in results["metadatas"] if m.get("source")}
+    )
 
 
 def list_records() -> list[dict]:

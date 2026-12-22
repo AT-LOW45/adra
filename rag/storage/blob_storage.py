@@ -5,6 +5,10 @@ from botocore.exceptions import BotoCoreError, ClientError
 from pathlib import Path
 from dotenv import load_dotenv
 from exception.document_not_found_error import DocumentNotFoundError
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from mypy_boto3_s3 import S3Client
 
 # The .env lives at the repo root, two levels up from this file
 # (rag/storage/blob_storage.py). Load it explicitly so blob creds are available
@@ -33,7 +37,7 @@ if _missing:
         f"'{BUCKET}'); see the README for setting one up."
     )
 
-client = boto3.client(
+client: "S3Client" = boto3.client(
     "s3",
     endpoint_url=os.getenv("BLOB_ENDPOINT"),
     aws_access_key_id=os.getenv("BLOB_ACCESS_KEY"),
@@ -96,13 +100,29 @@ def delete_draft_from_blob(draft_id: str) -> None:
     client.delete_object(Bucket=BUCKET, Key=_draft_key(draft_id))
 
 
+def list_adr_keys_from_blob() -> list[str]:
+    paginator = client.get_paginator("list_objects_v2")
+
+    keys: list[str] = []
+
+    for page in paginator.paginate(Bucket=BUCKET):
+        for obj in page.get("Contents", []):
+            key = obj.get("Key")
+
+            if not key or "/" in key:
+                continue
+
+            keys.append(key)
+    return keys
+
+
 def list_drafts_from_blob() -> list[tuple[str, str]]:
     """All drafts as (draft_id, json_string) pairs."""
     response = client.list_objects_v2(Bucket=BUCKET, Prefix=DRAFT_PREFIX)
     drafts: list[tuple[str, str]] = []
     for obj in response.get("Contents", []):
-        key: str = obj["Key"]
-        if not key.endswith(".json"):
+        key: str | None = obj.get("Key")
+        if not key or not key.endswith(".json"):
             continue
         draft_id = key[len(DRAFT_PREFIX) : -len(".json")]
         body = client.get_object(Bucket=BUCKET, Key=key)["Body"].read().decode("utf-8")
