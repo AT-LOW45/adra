@@ -116,6 +116,8 @@ export const knowledgeBaseService = {
 			headers: { "Content-Type": "multipart/form-data" },
 		});
 	},
+
+	exportAdrZip: () => api.get<Blob>("/knowledge-base/export", { responseType: "blob" }),
 } as const;
 
 // Drafts — in-progress ADRs stored as the form object (JSON), never indexed.
@@ -130,8 +132,7 @@ export const draftService = {
 export type ReviewFinding = { severity: "warning" | "error"; section: string; message: string };
 
 export const reviewService = {
-	reviewDocument: (content: string) =>
-		api.post<{ findings: ReviewFinding[]; llm_ok: boolean }>("/knowledge-base/adr-review", { content }),
+	reviewDocument: (content: string) => api.post<{ findings: ReviewFinding[]; llm_ok: boolean }>("/knowledge-base/adr-review", { content }),
 };
 
 // Team-level settings, stored in the blob bucket alongside the ADRs.
@@ -145,14 +146,12 @@ export const settingsService = {
 
 	// Suggests a threshold from tasks the ADRs cover and tasks they deliberately don't.
 	// Suggests only — saving stays a separate, explicit call.
-	calibrate: (genuine: string[], unrelated: string[]) =>
-		api.post<Calibration>("/settings/calibrate", { genuine, unrelated }),
+	calibrate: (genuine: string[], unrelated: string[]) => api.post<Calibration>("/settings/calibrate", { genuine, unrelated }),
 
 	getAdrFormat: () => api.get<AdrFormat>("/settings/adr-format"),
 
 	// null deletes the saved format, going back to the default sections. Existing ADRs
 	// aren't changed; the format drives the Create form and the quality review. A 422
 	// carries a message for formats the server rejects, such as duplicate titles.
-	saveAdrFormat: (sections: AdrSection[] | null) =>
-		api.put<AdrFormat>("/settings/adr-format", { sections }),
+	saveAdrFormat: (sections: AdrSection[] | null) => api.put<AdrFormat>("/settings/adr-format", { sections }),
 } as const;

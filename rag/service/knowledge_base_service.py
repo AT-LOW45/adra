@@ -1,6 +1,8 @@
 # service/knowledge_base_service.py
+import io
 import re
 import logging
+import zipfile
 
 from langchain_core.documents import Document
 from langchain_core.indexing import IndexingResult
@@ -35,7 +37,9 @@ def sync_index_with_blob() -> None:
         try:
             content = get_from_blob(source)
             document = Document(page_content=content, metadata={"source": source})
-            add_to_index([document], source, adr_id_from_content(content), force_update=True)
+            add_to_index(
+                [document], source, adr_id_from_content(content), force_update=True
+            )
             indexed_count += 1
         except Exception:
             logger.exception("could not index %s from the bucket", source)
@@ -280,3 +284,13 @@ async def search_preview(query: str, score_threshold: float) -> dict:
         "max_sources": MAX_SOURCES,
         "candidates": candidates,
     }
+
+
+def export_documents_zip() -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as zf:
+        adr_keys = list_adr_keys_from_blob()
+        for adr_key in adr_keys:
+            content = get_from_blob(adr_key)
+            zf.writestr(f"{adr_key}.md", content)
+    return buffer.getvalue()
