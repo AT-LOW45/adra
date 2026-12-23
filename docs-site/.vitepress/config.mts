@@ -35,7 +35,8 @@ export default defineConfig({
           items: [
             { text: 'Quickstart', link: '/getting-started' },
             { text: 'Connect your agent', link: '/connect-your-agent' },
-            { text: 'Run from source', link: '/run-from-source' }
+            { text: 'Run from source', link: '/run-from-source' },
+            { text: 'Back up and restore', link: '/backup-and-restore' }
           ]
         }
       ]

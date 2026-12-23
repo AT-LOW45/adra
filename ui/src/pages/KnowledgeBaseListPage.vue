@@ -2,7 +2,19 @@
 	<div class="p-4">
 		<div class="flex items-center justify-between w-full">
 			<h1 class="text-2xl font-semibold mb-4">Knowledge Base</h1>
-			<Button label="Create ADR" aria-controls="create-adr-menu" aria-haspopup="true" @click="toggle" />
+			<div class="flex items-center gap-3">
+				<Button
+					label="Download all"
+					icon="pi pi-download"
+					severity="secondary"
+					outlined
+					:loading="downloadingAll"
+					:disabled="records.length === 0"
+					v-tooltip.bottom="'Download all ADRs as ZIP'"
+					@click="onDownloadAll"
+				/>
+				<Button label="Create ADR" aria-controls="create-adr-menu" aria-haspopup="true" @click="toggle" />
+			</div>
 		</div>
 		<div v-if="error && !uploadError" class="text-red-600 mb-4">{{ error }}</div>
 		<div class="rounded-md p-5 bg-white shadow-sm mt-3">
@@ -144,9 +156,9 @@
 </template>
 
 <script setup lang="ts">
-import { knowledgeBaseService, draftService, reviewService, ReviewFinding } from "@/api-service";
+import { draftService, knowledgeBaseService, ReviewFinding, reviewService } from "@/api-service";
 import ROUTES from "@/router/routes";
-import { downloadMarkdown } from "@/utils/download-markdown";
+import { downloadAllMarkdownsAsZip, downloadMarkdown } from "@/utils/download-markdown";
 import axios from "axios";
 import { Button, Column, DataTable, Dialog, FileUpload, Menu, Message, Tag, useConfirm, useToast } from "primevue";
 import type { MenuItem } from "primevue/menuitem";
@@ -173,6 +185,7 @@ const selectedFile = ref<File | null>(null);
 const uploading = ref(false);
 // Source name currently being fetched for download, so only that row spins.
 const downloading = ref<string | null>(null);
+const downloadingAll = ref(false);
 const fileUploadRef = ref();
 const uploadError = ref(false);
 
@@ -295,6 +308,18 @@ const onDownload = async (record: KnowledgeBaseRecord) => {
 		toast.add({ severity: "error", summary: "Failed to download record", detail: record.name, life: 3000 });
 	} finally {
 		downloading.value = null;
+	}
+};
+
+const onDownloadAll = async () => {
+	downloadingAll.value = true;
+	try {
+		const zipBlob = (await knowledgeBaseService.exportAdrZip()).data;
+		downloadAllMarkdownsAsZip(zipBlob);
+	} catch (err) {
+		toast.add({ severity: "error", summary: "Unable to download all ADRs", detail: String(err), life: 3000 });
+	} finally {
+		downloadingAll.value = false;
 	}
 };
 

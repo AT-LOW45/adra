@@ -7,6 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from uvicorn.logging import DefaultFormatter
+from service.knowledge_base_service import sync_index_with_blob
 from router import boilerplate, knowledge_base, draft, settings, system
 from router.mcp_tools import mcp
 
@@ -45,6 +46,9 @@ _mcp_app = mcp.streamable_http_app()
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    # Index any ADR in the bucket that the vector store is missing (e.g. a fresh deployment
+    # pointed at an existing bucket), before serving requests.
+    sync_index_with_blob()
     # A mounted sub-app's own lifespan never runs, so start MCP's session manager here.
     async with mcp.session_manager.run():
         yield

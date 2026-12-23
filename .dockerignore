@@ -2,8 +2,8 @@
 # read .gitignore, so anything secret or heavy has to be listed here explicitly.
 
 # Secrets — never in the build context.
-.env
-.env.*
+**/.env
+**/.env.*
 .mcp.json
 
 # Heavy, and rebuilt inside the image anyway.

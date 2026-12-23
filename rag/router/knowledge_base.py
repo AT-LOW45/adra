@@ -2,11 +2,12 @@
 from exception.document_not_found_error import DocumentNotFoundError
 from exception.source_error import DuplicateSourceError, SourceDerivationError
 from fastapi.responses import JSONResponse
-from fastapi import HTTPException, UploadFile, File, APIRouter
+from fastapi import HTTPException, Response, UploadFile, File, APIRouter
 from schema.boilerplate_schema import CreateDocumentRequest
 from schema.knowledgebase_schema import SearchPreviewRequest
 from service.knowledge_base_service import (
     create_document as kb_create_document,
+    export_documents_zip,
     update_document as kb_update_document,
     next_adr_id,
     list_documents,
@@ -104,6 +105,16 @@ async def get_document_raw_endpoint(source: str):
 @router.get("")
 async def list_documents_endpoint():
     return JSONResponse(content={"records": list_documents()})
+
+
+@router.get("/export")
+async def export_adr_zip():
+    content = export_documents_zip()
+    return Response(
+        content=content,
+        media_type="application/zip",
+        headers={"Content-Disposition": 'attachment; filename="adrs.zip"'},
+    )
 
 
 @router.get("/{source}")
