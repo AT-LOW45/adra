@@ -41,89 +41,16 @@
 					v-model:values="sections"
 					class="list-none p-0 m-0 flex flex-col gap-2"
 				>
-					<Reorder.Item
+					<AdrSectionRow
 						v-for="(section, i) in sections"
 						:key="section.key"
-						as="li"
-						:value="section"
-						class="relative grid grid-cols-1 md:grid-cols-[2rem_minmax(0,14rem)_minmax(0,1fr)_6rem_7rem] gap-3 items-start rounded-lg border border-slate-200 p-3 bg-white"
-						:while-drag="{ boxShadow: '0 10px 25px rgba(15, 23, 42, 0.12)' }"
-					>
-						<span
-							class="hidden md:flex items-center justify-end gap-1 text-slate-400 font-mono text-sm pt-2.5 touch-none"
-							:class="sections.length > 1 ? 'cursor-grab active:cursor-grabbing' : ''"
-						>
-							<i v-if="sections.length > 1" class="pi pi-bars text-xs" />
-							{{ i + 1 }}
-						</span>
-
-						<!-- The whole row is draggable, so every control stops pointerdown from
-						     reaching it. Without this a drag would start on mousedown in a text
-						     field and selecting a word would be impossible. -->
-						<div class="flex flex-col gap-1" @pointerdown.stop>
-							<label :for="`section-title-${section.key}`" class="md:sr-only text-sm text-slate-600">Section title</label>
-							<InputText
-								:id="`section-title-${section.key}`"
-								v-model="section.title"
-								placeholder="e.g. Decision"
-								maxlength="100"
-								:invalid="!!rowErrors[i]"
-								fluid
-							/>
-							<small v-if="rowErrors[i]" class="text-red-600">{{ rowErrors[i] }}</small>
-						</div>
-
-						<div class="flex flex-col gap-1" @pointerdown.stop>
-							<label :for="`section-purpose-${section.key}`" class="md:sr-only text-sm text-slate-600">What it's for</label>
-							<Textarea
-								:id="`section-purpose-${section.key}`"
-								v-model="section.purpose"
-								placeholder="Optional. Without it, the review judges the section by its title."
-								maxlength="500"
-								rows="1"
-								auto-resize
-								fluid
-							/>
-						</div>
-
-						<div class="flex items-center gap-2 md:pt-2" @pointerdown.stop>
-							<ToggleSwitch v-model="section.required" :input-id="`section-required-${section.key}`" />
-							<label :for="`section-required-${section.key}`" class="md:sr-only text-sm text-slate-600">Required</label>
-						</div>
-
-						<div class="flex items-center gap-1 md:justify-end" @pointerdown.stop>
-							<Button
-								icon="pi pi-arrow-up"
-								severity="secondary"
-								text
-								rounded
-								size="small"
-								:disabled="i === 0"
-								:aria-label="`Move ${section.title || 'section'} up`"
-								@click="move(i, -1)"
-							/>
-							<Button
-								icon="pi pi-arrow-down"
-								severity="secondary"
-								text
-								rounded
-								size="small"
-								:disabled="i === sections.length - 1"
-								:aria-label="`Move ${section.title || 'section'} down`"
-								@click="move(i, 1)"
-							/>
-							<Button
-								icon="pi pi-trash"
-								severity="danger"
-								text
-								rounded
-								size="small"
-								:disabled="sections.length === 1"
-								:aria-label="`Remove ${section.title || 'section'}`"
-								@click="remove(i)"
-							/>
-						</div>
-					</Reorder.Item>
+						v-model:section="sections[i]"
+						:index="i"
+						:total="sections.length"
+						:error="rowErrors[i]"
+						@move="(offset) => move(i, offset)"
+						@remove="remove(i)"
+					/>
 				</Reorder.Group>
 
 				<Button label="Add section" icon="pi pi-plus" severity="secondary" outlined class="mt-3" @click="add" />
@@ -182,14 +109,12 @@
 
 <script setup lang="ts">
 import { settingsService, type AdrFormat, type AdrSection } from "@/api-service";
+import AdrSectionRow, { type EditableSection } from "@/components/adr-format/AdrSectionRow.vue";
 import axios from "axios";
-import { Button, Dialog, InputText, Message, Tag, Textarea, ToggleSwitch, useToast } from "primevue";
+import { Button, Dialog, Message, Tag, useToast } from "primevue";
 import { Reorder } from "motion-v";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { onBeforeRouteLeave, useRouter } from "vue-router";
-
-// A row being edited. `key` keeps each row's inputs attached to it while rows move.
-type EditableSection = AdrSection & { key: number };
 
 const toast = useToast();
 const router = useRouter();

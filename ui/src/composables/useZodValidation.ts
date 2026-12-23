@@ -1,5 +1,5 @@
 import { useToast } from "primevue/usetoast";
-import { Ref, ref, unref } from "vue";
+import { Ref, ref, shallowRef, unref } from "vue";
 import { z } from "zod/v4";
 
 // `z.ZodType` is the modern base type for "any schema" — `ZodTypeAny` was moved to
@@ -19,7 +19,7 @@ const useZodValidation = <T extends z.ZodType>(schemaParam: T | Ref<T>, toastDat
 	// initialize to `null` so the ref type is `ZodErrorTree<T> | null` (not undefined)
 	const validationErrors = ref<ZodErrorTree<T> | null>(null);
 	const hasSubmittedOnceWithErrors = ref(false);
-	const currentSchema = ref<T | null>(schemaParam ? (unref(schemaParam) as T) : null);
+	const currentSchema = shallowRef<T | null>(schemaParam ? (unref(schemaParam) as T) : null);
 
 	const updateSchema = (newSchema: T) => (currentSchema.value = newSchema);
 

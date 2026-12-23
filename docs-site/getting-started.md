@@ -65,7 +65,7 @@ services:
       "
 
   adra:
-    image: ghcr.io/at-low45/adra:0.2.0
+    image: ghcr.io/at-low45/adra:0.4.1
     depends_on:
       createbucket:
         condition: service_completed_successfully
