@@ -107,7 +107,7 @@ async def list_documents_endpoint():
     return JSONResponse(content={"records": list_documents()})
 
 
-@router.get("/export")
+@router.get("/export-all-adrs")
 async def export_adr_zip():
     content = export_documents_zip()
     return Response(

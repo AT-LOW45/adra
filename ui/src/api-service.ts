@@ -117,7 +117,7 @@ export const knowledgeBaseService = {
 		});
 	},
 
-	exportAdrZip: () => api.get<Blob>("/knowledge-base/export", { responseType: "blob" }),
+	exportAdrZip: () => api.get<Blob>("/knowledge-base/export-all-adrs", { responseType: "blob" }),
 } as const;
 
 // Drafts — in-progress ADRs stored as the form object (JSON), never indexed.
